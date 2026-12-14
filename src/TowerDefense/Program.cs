@@ -2,18 +2,33 @@
 
 const int LaneLength = 13; // cells 0..12. Cell 0 = S (start), last cell = E (end / base)
 
-var enemy = new Enemy('W', 1);
+var enemy = new Enemy('T', 4); // tough enemy for testing: 4 health
 var towers = new List<Tower>();
 
-while (enemy.Position < LaneLength - 1)
+// One tick: place tower -> move -> shoot -> check dead -> draw
+while (!enemy.IsDead && enemy.Position < LaneLength - 1)
 {
     Draw(enemy, towers);
     AskToPlaceTower(towers);
+
     enemy.Move();
+
+    foreach (var tower in towers)
+    {
+        if (!enemy.IsDead && tower.InRange(enemy))
+        {
+            enemy.Health -= tower.Damage;
+            Console.WriteLine($"{tower.Symbol} at {tower.Position} hits {enemy.Symbol} for {tower.Damage} (health left: {Math.Max(enemy.Health, 0)})");
+        }
+    }
 }
 
-Draw(enemy, towers);
-Console.WriteLine("The enemy reached the base!");
+if (enemy.IsDead) Console.WriteLine("The enemy was killed!");
+else
+{
+    Draw(enemy, towers);
+    Console.WriteLine("The enemy reached the base!");
+}
 
 static void Draw(Enemy enemy, List<Tower> towers)
 {

@@ -16,6 +16,9 @@ public class Tower
         Position = position;
     }
 
+    // In range = distance between tower column and enemy column is at most Range.
+    public bool InRange(Enemy enemy) => Math.Abs(Position - enemy.Position) <= Range;
+
     // Returns null if the symbol is not a known tower type.
     public static Tower? Create(char symbol, int position) => char.ToUpper(symbol) switch
     {

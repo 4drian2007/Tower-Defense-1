@@ -15,6 +15,8 @@ public class Enemy
         Position = 1;
     }
 
+    public bool IsDead => Health <= 0;
+
     // One step to the right per tick.
     public void Move() => Position++;
 }
