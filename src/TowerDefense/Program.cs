@@ -2,14 +2,17 @@
 
 const int LaneLength = 13; // cells 0..12. Cell 0 = S (start), last cell = E (end / base)
 
-var enemy = new Enemy('T', 4); // tough enemy for testing: 4 health
+var enemy = Enemy.Create('T')!; // tough enemy for testing
 var towers = new List<Tower>();
+int lives = 5;
+int gold = 5;
 
 // One tick: place tower -> move -> shoot -> check dead -> draw
-while (!enemy.IsDead && enemy.Position < LaneLength - 1)
+while (!enemy.IsDead && enemy.Position < LaneLength - 1 && lives > 0)
 {
+    Console.WriteLine($"Lives: {lives}   Gold: {gold}");
     Draw(enemy, towers);
-    AskToPlaceTower(towers);
+    AskToPlaceTower(towers, ref gold);
 
     enemy.Move();
 
@@ -23,11 +26,17 @@ while (!enemy.IsDead && enemy.Position < LaneLength - 1)
     }
 }
 
-if (enemy.IsDead) Console.WriteLine("The enemy was killed!");
+if (enemy.IsDead)
+{
+    gold += enemy.Reward;
+    Console.WriteLine($"The enemy was killed! +{enemy.Reward} gold (gold: {gold})");
+}
 else
 {
+    lives -= enemy.BaseDamage;
     Draw(enemy, towers);
-    Console.WriteLine("The enemy reached the base!");
+    Console.WriteLine($"The enemy reached the base! -{enemy.BaseDamage} life (lives: {Math.Max(lives, 0)})");
+    if (lives <= 0) Console.WriteLine("GAME OVER");
 }
 
 static void Draw(Enemy enemy, List<Tower> towers)
@@ -49,7 +58,7 @@ static void Draw(Enemy enemy, List<Tower> towers)
     Console.WriteLine(string.Join(' ', slots));
 }
 
-static void AskToPlaceTower(List<Tower> towers)
+static void AskToPlaceTower(List<Tower> towers, ref int gold)
 {
     Console.Write("Place a tower (e.g. 'B 5' = bow at column 5) or press Enter to skip: ");
     var input = Console.ReadLine()?.Trim();
@@ -78,5 +87,11 @@ static void AskToPlaceTower(List<Tower> towers)
         Console.WriteLine("Unknown tower. Use B (bow) or C (cannon).");
         return;
     }
+    if (gold < tower.Cost)
+    {
+        Console.WriteLine($"Not enough gold: {tower.Symbol} costs {tower.Cost}, you have {gold}.");
+        return;
+    }
+    gold -= tower.Cost;
     towers.Add(tower);
 }
