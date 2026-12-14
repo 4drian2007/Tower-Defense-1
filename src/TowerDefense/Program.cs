@@ -2,51 +2,81 @@
 
 const int LaneLength = 13; // cells 0..12. Cell 0 = S (start), last cell = E (end / base)
 
-var enemy = Enemy.Create('T')!; // tough enemy for testing
 var towers = new List<Tower>();
+var enemies = new List<Enemy>();
 int lives = 5;
 int gold = 5;
 
-// One tick: place tower -> move -> shoot -> check dead -> draw
-while (!enemy.IsDead && enemy.Position < LaneLength - 1 && lives > 0)
+for (int wave = 0; wave < Waves.All.Length; wave++)
 {
-    Console.WriteLine($"Lives: {lives}   Gold: {gold}");
-    Draw(enemy, towers);
-    AskToPlaceTower(towers, ref gold);
+    Console.WriteLine();
+    Console.WriteLine($"=== WAVE {wave + 1} of {Waves.All.Length} ===");
+    var toSpawn = new Queue<char>(Waves.All[wave]);
 
-    enemy.Move();
-
-    foreach (var tower in towers)
+    // The wave lasts until everything has spawned and nothing is left on the lane.
+    while (toSpawn.Count > 0 || enemies.Count > 0)
     {
-        if (!enemy.IsDead && tower.InRange(enemy))
+        // 1. Spawn one enemy
+        if (toSpawn.Count > 0) enemies.Add(Enemy.Create(toSpawn.Dequeue())!);
+
+        // 2. Draw and let the player place a tower
+        Console.WriteLine();
+        Console.WriteLine($"Lives: {lives}   Gold: {gold}");
+        Draw(enemies, towers);
+        AskToPlaceTower(towers, ref gold);
+
+        // 3. Move enemies
+        foreach (var enemy in enemies) enemy.Move();
+
+        // 4. Towers shoot: each tower hits the enemy closest to the base within range
+        foreach (var tower in towers)
         {
-            enemy.Health -= tower.Damage;
-            Console.WriteLine($"{tower.Symbol} at {tower.Position} hits {enemy.Symbol} for {tower.Damage} (health left: {Math.Max(enemy.Health, 0)})");
+            var target = enemies
+                .Where(e => !e.IsDead && tower.InRange(e))
+                .OrderByDescending(e => e.Position)
+                .FirstOrDefault();
+            if (target == null) continue;
+
+            target.Health -= tower.Damage;
+            Console.WriteLine($"{tower.Symbol} at {tower.Position} hits {target.Symbol} at {target.Position} for {tower.Damage} (health left: {Math.Max(target.Health, 0)})");
+        }
+
+        // 5. Remove dead enemies and pay the gold
+        foreach (var dead in enemies.Where(e => e.IsDead).ToList())
+        {
+            gold += dead.Reward;
+            enemies.Remove(dead);
+            Console.WriteLine($"{dead.Symbol} was killed! +{dead.Reward} gold");
+        }
+
+        // 6. Enemies that reached the base cost lives
+        foreach (var arrived in enemies.Where(e => e.Position >= LaneLength - 1).ToList())
+        {
+            lives -= arrived.BaseDamage;
+            enemies.Remove(arrived);
+            Console.WriteLine($"{arrived.Symbol} reached the base! -{arrived.BaseDamage} lives (lives: {Math.Max(lives, 0)})");
+        }
+
+        // 7. Lose check
+        if (lives <= 0)
+        {
+            Console.WriteLine("GAME OVER");
+            return;
         }
     }
 }
 
-if (enemy.IsDead)
-{
-    gold += enemy.Reward;
-    Console.WriteLine($"The enemy was killed! +{enemy.Reward} gold (gold: {gold})");
-}
-else
-{
-    lives -= enemy.BaseDamage;
-    Draw(enemy, towers);
-    Console.WriteLine($"The enemy reached the base! -{enemy.BaseDamage} life (lives: {Math.Max(lives, 0)})");
-    if (lives <= 0) Console.WriteLine("GAME OVER");
-}
+Console.WriteLine();
+Console.WriteLine("YOU WIN");
 
-static void Draw(Enemy enemy, List<Tower> towers)
+static void Draw(List<Enemy> enemies, List<Tower> towers)
 {
     // Path lane
     var path = new char[LaneLength];
     Array.Fill(path, '.');
     path[0] = 'S';
     path[LaneLength - 1] = 'E';
-    path[enemy.Position] = enemy.Symbol;
+    foreach (var enemy in enemies) path[enemy.Position] = enemy.Symbol;
     Console.WriteLine(string.Join(' ', path));
 
     // Tower lane (same columns as the path, so a tower sits under the cell it guards)
