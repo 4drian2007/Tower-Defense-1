@@ -15,6 +15,16 @@ dotnet run
 
 The game advances **one tick each time you press Enter**.
 
+## Run the tests
+
+From the repository root:
+
+```
+dotnet test tests/TowerDefense.Tests
+```
+
+There are 3 small tests: tower damage and range, an enemy walking to the base, and the waves data.
+
 ## How to play
 
 Each tick you see the lane, your lives and your gold, and the game asks you to place a tower:
@@ -96,6 +106,8 @@ src/TowerDefense/
   Enemy.cs     enemy stats and movement (W, T, G)
   Tower.cs     tower stats, cost and range check (B, C)
   Waves.cs     the list of waves
+tests/TowerDefense.Tests/
+  GameTests.cs unit tests (xUnit)
 ```
 
 Numbers for enemies and towers are in `Enemy.Create` and `Tower.Create`, and the waves are in `Waves.cs`.
