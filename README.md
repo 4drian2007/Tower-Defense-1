@@ -13,7 +13,7 @@ cd src/TowerDefense
 dotnet run
 ```
 
-The game advances **one tick each time you press Enter**.
+The game first shows a short legend (enemies, towers and controls). Press Enter to start. After that it advances **one tick each time you press Enter**.
 
 ## Run the tests
 
@@ -106,6 +106,7 @@ src/TowerDefense/
   Enemy.cs     enemy stats and movement (W, T, G)
   Tower.cs     tower stats, cost and range check (B, C)
   Waves.cs     the list of waves
+  Legend.cs    the help text shown before the game starts
 tests/TowerDefense.Tests/
   GameTests.cs unit tests (xUnit)
 ```

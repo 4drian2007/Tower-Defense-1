@@ -7,6 +7,11 @@ var enemies = new List<Enemy>();
 int lives = 5;
 int gold = 5;
 
+Legend.Show(lives, gold);
+Console.WriteLine();
+Console.Write("Press Enter to start...");
+Console.ReadLine();
+
 for (int wave = 0; wave < Waves.All.Length; wave++)
 {
     Console.WriteLine();
